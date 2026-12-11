@@ -1,190 +1,271 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Customer - INKVIBE</title>
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @else
-        <script src="https://cdn.tailwindcss.com"></script>
-    @endif
-</head>
-<body class="min-h-screen bg-[#111312] text-[#f3f5f4] flex flex-col selection:bg-[#22c55e]/30 selection:text-white">
 
-    <!-- Navbar Atas -->
-    <header class="w-full px-6 md:px-10 py-5 flex items-center justify-between">
-        <a href="{{ url('/') }}" class="inline-flex items-center gap-3">
-            <span class="w-7 h-7 rounded-md bg-[#22c55e] flex items-center justify-center text-[#09130c]">
-                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 3L3 10.5V20h6v-6h6v6h6v-9.5L12 3z"/>
+    <title>InkVibe - Daftar</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0b0e0d',
+                        panel: '#0c100f',
+                        borderdark: '#303735',
+                        mint: '#19b88d'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        input, button, a {
+            transition: 0.2s ease;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-dark text-white antialiased">
+
+    <!-- HEADER -->
+    <header class="h-[86px] border-b border-borderdark px-6 sm:px-10 flex items-center justify-between">
+
+        <!-- LOGO -->
+        <a href="{{ url('/') }}" class="flex items-center gap-5">
+
+            <div class="w-12 h-12 rounded-2xl bg-[#102c25] flex items-center justify-center text-mint">
+
+                <svg viewBox="0 0 24 24" class="w-7 h-7 fill-current">
+                    <path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.1v-6.2H9.3V21H4.2A1.2 1.2 0 0 1 3 19.8z"/>
                 </svg>
-            </span>
-            <span class="text-lg font-extrabold tracking-wide text-white uppercase">INKVIBE</span>
+
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-[.17em]">
+                INKVIBE
+            </h1>
+
         </a>
 
-        <a href="#mitra-studio"
-           class="px-4 py-2 rounded-full bg-[#15261e] hover:bg-[#1b3127] border border-[#234233] text-xs font-medium text-[#34d399] transition">
+        <!-- TOMBOL REGISTER MITRA -->
+        <a
+            href="{{ route('partner.register') }}"
+            class="rounded-full bg-[#10251f] px-4 sm:px-5 py-3 text-sm sm:text-base font-medium text-[#38bd98] hover:bg-[#17382e] hover:text-[#55e0b2] transition duration-200 cursor-pointer"
+        >
             Mitra Studio • Gratis Daftar
         </a>
+
     </header>
 
-    <!-- Konten Utama -->
-    <main class="flex-1 flex items-center justify-center px-4 sm:px-6 py-8">
-        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_1px_1.05fr] items-center gap-8 lg:gap-10">
 
-            <!-- Kartu Kiri: Gambar & Testimoni -->
-            <section class="w-full max-w-md mx-auto rounded-2xl bg-[#161817] border border-[#262a28] p-5 shadow-2xl">
-                <div class="relative aspect-[4/4.3] w-full overflow-hidden rounded-xl bg-[#222524]">
-                    <img
-                        src="{{ asset('images/inkvibe-studio.jpg') }}"
-                        alt="INKVIBE Studio Sablon"
-                        onerror="this.classList.add('hidden'); document.getElementById('studio-placeholder').classList.remove('hidden');"
-                        class="w-full h-full object-cover"
-                    >
-                    <div id="studio-placeholder" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#2c2e2d] via-[#1c1e1d] to-[#121413] p-6 text-center">
-                        <span class="text-3xl sm:text-4xl font-black tracking-[0.14em] text-white/90 uppercase">
-                            INKVIBE
-                        </span>
-                        <span class="mt-2 text-xs text-[#9ca3af]">Simpan gambar di public/images/inkvibe-studio.jpg</span>
-                    </div>
+    <!-- MAIN -->
+    <main class="mx-auto grid min-h-[calc(100vh-86px)] max-w-[1120px] grid-cols-1 items-center gap-8 px-5 py-10 lg:grid-cols-[1fr_1px_1fr] lg:gap-8 lg:px-0">
+
+        <!-- BAGIAN KIRI: FOTO STUDIO -->
+        <section class="rounded-2xl border border-borderdark bg-panel p-6 sm:p-10">
+
+            <div class="overflow-hidden rounded-2xl border border-[#3a403d]">
+
+                <img
+                    src="{{ asset('images/register.png') }}"
+                    alt="Studio Sablon InkVibe"
+                    class="h-[250px] sm:h-[288px] w-full object-cover"
+                >
+
+            </div>
+
+            <p class="mx-auto mt-6 max-w-[420px] text-center text-base sm:text-[19px] leading-8 text-[#a4aaa7]">
+                “Proses pesannya cepat, bahannya juara, &amp; hasilnya sangat memuaskan.”
+                — Rizky, Bandung
+            </p>
+
+        </section>
+
+
+        <!-- GARIS PEMISAH -->
+        <div class="hidden lg:block h-[520px] w-px bg-borderdark"></div>
+
+
+        <!-- BAGIAN KANAN: FORM REGISTER -->
+        <section class="rounded-2xl border border-borderdark bg-panel px-6 py-9 sm:px-9 sm:py-10">
+
+            <!-- LOGO -->
+            <div class="mb-9 flex items-center justify-center gap-3">
+
+                <div class="grid h-12 w-12 place-items-center rounded-2xl bg-[#101d19] text-mint">
+
+                    <svg viewBox="0 0 24 24" class="h-7 w-7 fill-current">
+                        <path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.1v-6.2H9.3V21H4.2A1.2 1.2 0 0 1 3 19.8z"/>
+                    </svg>
+
                 </div>
 
-                <blockquote class="mt-5 px-1 text-sm leading-relaxed text-[#d1d5db]">
-                    &ldquo;Proses pesannya cepat, bahannya juara, &amp; hasilnya sangat memuaskan.&rdquo;
-                    <footer class="inline text-[#9ca3af]">&mdash; Rizky, Bandung</footer>
-                </blockquote>
-            </section>
+                <h2 class="text-3xl font-bold tracking-tight">
+                    InkVibe
+                </h2>
 
-            <!-- Garis Pemisah Vertikal -->
-            <div class="hidden lg:block h-[430px] w-px bg-[#252927]"></div>
+            </div>
 
-            <!-- Panel Kanan: Form Registrasi Customer -->
-            <section class="w-full max-w-md mx-auto px-1 sm:px-4">
-                <div class="flex items-center justify-center gap-2.5 mb-6">
-                    <span class="w-6 h-6 rounded bg-[#22c55e] flex items-center justify-center text-[#09130c]">
-                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12 3L3 10.5V20h6v-6h6v6h6v-9.5L12 3z"/>
-                        </svg>
-                    </span>
-                    <h1 class="text-xl font-bold tracking-tight text-white">InkVibe</h1>
-                </div>
 
-                <!-- Tab Masuk / Daftar -->
-                <div class="grid grid-cols-2 border-b border-[#262a28] mb-6 text-sm font-medium">
-                    <a href="{{ route('login') }}"
-                       class="pb-3 text-center text-[#8e9592] hover:text-[#d1d5db] transition">
-                        Masuk
-                    </a>
-                    <div class="pb-3 text-center text-white border-b-2 border-[#22c55e] -mb-px">
-                        Daftar
-                    </div>
-                </div>
+            <!-- PESAN ERROR -->
+            @if ($errors->any())
 
-                <!-- Pesan Error Validasi -->
-                @if ($errors->any())
-                    <div class="mb-4 rounded-xl bg-red-950/50 border border-red-800/70 px-4 py-3 text-xs text-red-200 space-y-1">
+                <div class="mb-6 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+
+                    <ul class="list-disc pl-5 space-y-1">
+
                         @foreach ($errors->all() as $error)
-                            <p>• {{ $error }}</p>
+                            <li>{{ $error }}</li>
                         @endforeach
-                    </div>
-                @endif
 
-                <form action="{{ route('customer.register.store') }}" method="POST" class="space-y-3.5">
-                    @csrf
+                    </ul>
 
-                    <!-- Nama Lengkap -->
-                    <div>
-                        <label for="name" class="sr-only">Nama Lengkap</label>
-                        <input
-                            id="name"
-                            name="name"
-                            type="text"
-                            value="{{ old('name') }}"
-                            placeholder="Nama Lengkap"
-                            required
-                            autofocus
-                            class="w-full h-12 px-4 rounded-xl bg-[#181b1a] border @error('name') border-red-500 @else border-[#2a2e2c] @enderror text-sm text-white placeholder-[#7d8481] focus:outline-none focus:border-[#22c55e] transition"
-                        >
-                    </div>
+                </div>
 
-                    <!-- Nomor WhatsApp -->
-                    <div>
-                        <label for="whatsapp" class="sr-only">Nomor WhatsApp</label>
-                        <input
-                            id="whatsapp"
-                            name="whatsapp"
-                            type="text"
-                            inputmode="numeric"
-                            value="{{ old('whatsapp') }}"
-                            placeholder="Nomor WhatsApp (Contoh: 628123456789)"
-                            required
-                            class="w-full h-12 px-4 rounded-xl bg-[#181b1a] border @error('whatsapp') border-red-500 @else border-[#2a2e2c] @enderror text-sm text-white placeholder-[#7d8481] focus:outline-none focus:border-[#22c55e] transition"
-                        >
-                    </div>
+            @endif
 
-                    <!-- Alamat Email -->
-                    <div>
-                        <label for="email" class="sr-only">Alamat Email</label>
-                        <input
-                            id="email"
-                            name="email"
-                            type="email"
-                            value="{{ old('email') }}"
-                            placeholder="Alamat Email"
-                            required
-                            class="w-full h-12 px-4 rounded-xl bg-[#181b1a] border @error('email') border-red-500 @else border-[#2a2e2c] @enderror text-sm text-white placeholder-[#7d8481] focus:outline-none focus:border-[#22c55e] transition"
-                        >
-                    </div>
 
-                    <!-- Password & Ulangi Password -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <label for="password" class="sr-only">Password</label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                placeholder="Password"
-                                required
-                                class="w-full h-12 px-4 rounded-xl bg-[#181b1a] border @error('password') border-red-500 @else border-[#2a2e2c] @enderror text-sm text-white placeholder-[#7d8481] focus:outline-none focus:border-[#22c55e] transition"
-                            >
-                        </div>
+            <!-- PESAN SUKSES -->
+            @if (session('success'))
 
-                        <div>
-                            <label for="password_confirmation" class="sr-only">Ulangi Password</label>
-                            <input
-                                id="password_confirmation"
-                                name="password_confirmation"
-                                type="password"
-                                placeholder="Ulangi Password"
-                                required
-                                class="w-full h-12 px-4 rounded-xl bg-[#181b1a] border border-[#2a2e2c] text-sm text-white placeholder-[#7d8481] focus:outline-none focus:border-[#22c55e] transition"
-                            >
-                        </div>
-                    </div>
+                <div class="mb-6 rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-300">
+                    {{ session('success') }}
+                </div>
 
-                    <!-- Tombol Submit -->
-                    <div class="pt-2">
-                        <button
-                            type="submit"
-                            class="w-full h-12 rounded-xl bg-white hover:bg-[#e5e7eb] text-[#111312] font-semibold text-sm transition cursor-pointer"
-                        >
-                            Daftar &amp; Mulai Pesan
-                        </button>
-                    </div>
+            @endif
 
-                    <!-- Link Login -->
-                    <p class="pt-2 text-center text-xs text-[#8e9592]">
-                        Sudah punya akun?
-                        <a href="{{ route('login') }}" class="text-[#d1d5db] underline underline-offset-4 hover:text-white transition">
-                            Masuk di sini
-                        </a>
-                    </p>
-                </form>
-            </section>
 
-        </div>
+            <!-- TAB LOGIN REGISTER -->
+            <div class="mb-8 grid grid-cols-2 border-b-[3px] border-[#292f2c] text-center">
+
+                <a
+                    href="{{ route('login') }}"
+                    class="relative pb-4 text-xl font-medium text-[#858b88] hover:text-white transition"
+                >
+                    Masuk
+                </a>
+
+                <div class="relative pb-4 text-xl font-semibold text-white">
+
+                    Daftar
+
+                    <span class="absolute -bottom-[3px] left-0 h-[3px] w-full bg-mint"></span>
+
+                </div>
+
+            </div>
+
+
+            <!-- FORM REGISTER CUSTOMER -->
+            <form
+                method="POST"
+                action="{{ route('customer.register.store') }}"
+                class="space-y-4"
+                autocomplete="off"
+            >
+
+                @csrf
+
+                <!-- NAMA LENGKAP -->
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ old('name') }}"
+                    required
+                    autofocus
+                    placeholder="Nama Lengkap"
+                    class="w-full rounded-xl border border-[#3a403d] bg-transparent px-4 py-3.5 text-base text-white outline-none placeholder:text-[#777e7a] focus:border-mint focus:ring-2 focus:ring-mint/15"
+                >
+
+
+                <!-- WHATSAPP -->
+                <input
+                    type="text"
+                    id="whatsapp"
+                    name="whatsapp"
+                    inputmode="numeric"
+                    value="{{ old('whatsapp') }}"
+                    required
+                    placeholder="Nomor WhatsApp (Contoh: 628123456789)"
+                    class="w-full rounded-xl border border-[#3a403d] bg-transparent px-4 py-3.5 text-base text-white outline-none placeholder:text-[#777e7a] focus:border-mint focus:ring-2 focus:ring-mint/15"
+                >
+
+
+                <!-- EMAIL -->
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ old('email') }}"
+                    required
+                    placeholder="Alamat Email"
+                    class="w-full rounded-xl border border-[#3a403d] bg-transparent px-4 py-3.5 text-base text-white outline-none placeholder:text-[#777e7a] focus:border-mint focus:ring-2 focus:ring-mint/15"
+                >
+
+
+                <!-- PASSWORD DAN ULANGI PASSWORD -->
+                <div class="grid grid-cols-2 gap-3">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        required
+                        minlength="6"
+                        placeholder="Password"
+                        class="w-full min-w-0 rounded-xl border border-[#3a403d] bg-transparent px-3 py-3.5 text-base text-white outline-none placeholder:text-[#777e7a] focus:border-mint focus:ring-2 focus:ring-mint/15"
+                    >
+
+                    <input
+                        type="password"
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        required
+                        placeholder="Ulangi Password"
+                        class="w-full min-w-0 rounded-xl border border-[#3a403d] bg-transparent px-3 py-3.5 text-base text-white outline-none placeholder:text-[#777e7a] focus:border-mint focus:ring-2 focus:ring-mint/15"
+                    >
+
+                </div>
+
+
+                <!-- TOMBOL DAFTAR -->
+                <button
+                    type="submit"
+                    class="w-full rounded-xl bg-white py-4 text-lg font-bold text-[#101211] hover:bg-[#e8f8f2] active:scale-[.99]"
+                >
+                    Daftar &amp; Mulai Pesan
+                </button>
+
+            </form>
+
+
+            <!-- LINK LOGIN -->
+            <p class="mt-6 text-center text-base text-[#9ba19e]">
+
+                Sudah punya akun?
+
+                <a
+                    href="{{ route('login') }}"
+                    class="text-white underline underline-offset-4 hover:text-mint"
+                >
+                    Masuk di sini
+                </a>
+
+            </p>
+
+        </section>
+
     </main>
 
 </body>

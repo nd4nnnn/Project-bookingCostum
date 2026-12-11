@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\User;
@@ -23,29 +22,35 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            return redirect()->intended('/');
+            return redirect()->intended('/dashboard');
         }
 
         return back()->withErrors([
             'email' => 'Email atau password salah.',
-        ]);
+        ])->withInput($request->only('email'));
     }
 
     public function register(Request $request)
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
+            'whatsapp' => 'nullable|string|max:20',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:6|confirmed',
+            'password' => 'required|string|min:6|confirmed',
         ]);
 
-        $user = User::create($data);
+        $user = User::create([
+            'name' => $data['name'],
+            'whatsapp' => $data['whatsapp'] ?? null,
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'role' => 'customer',
+        ]);
 
         Auth::login($user);
-
         $request->session()->regenerate();
 
-        return redirect('/');
+        return redirect('/dashboard');
     }
 
     public function logout(Request $request)

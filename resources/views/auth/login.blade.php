@@ -43,11 +43,9 @@
         <a href="{{ url('/') }}" class="flex items-center gap-5">
 
             <div class="w-12 h-12 rounded-2xl bg-[#102c25] flex items-center justify-center text-mint">
-
                 <svg viewBox="0 0 24 24" class="w-7 h-7 fill-current">
                     <path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.1v-6.2H9.3V21H4.2A1.2 1.2 0 0 1 3 19.8z"/>
                 </svg>
-
             </div>
 
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-[.17em]">
@@ -56,9 +54,13 @@
 
         </a>
 
-        <div class="rounded-full bg-[#10251f] px-4 sm:px-5 py-3 text-sm sm:text-base font-medium text-[#38bd98]">
+        <!-- TOMBOL REGISTRASI MITRA -->
+        <a
+            href="{{ route('partner.register') }}"
+            class="rounded-full bg-[#10251f] px-4 sm:px-5 py-3 text-sm sm:text-base font-medium text-[#38bd98] hover:bg-[#17352b] transition"
+        >
             Mitra Studio • Gratis Daftar
-        </div>
+        </a>
 
     </header>
 
@@ -143,63 +145,32 @@
             <!-- TAB LOGIN REGISTER -->
             <div class="mb-8 grid grid-cols-2 border-b-[3px] border-[#292f2c] text-center">
 
-                <button
-                    id="loginTab"
-                    type="button"
-                    onclick="setMode('login')"
-                    class="relative pb-4 text-xl font-semibold text-white"
-                >
+                <div class="relative pb-4 text-xl font-semibold text-white">
                     Masuk
 
-                    <span id="loginLine"
-                        class="absolute -bottom-[3px] left-0 h-[3px] w-full bg-mint">
-                    </span>
+                    <span class="absolute -bottom-[3px] left-0 h-[3px] w-full bg-mint"></span>
+                </div>
 
-                </button>
-
-
-                <button
-                    id="registerTab"
-                    type="button"
-                    onclick="setMode('register')"
-                    class="relative pb-4 text-xl font-medium text-[#858b88]"
+                <a
+                    href="{{ url('/register') }}"
+                    class="relative pb-4 text-xl font-medium text-[#858b88] hover:text-white transition"
                 >
                     Daftar
-
-                    <span id="registerLine"
-                        class="absolute -bottom-[3px] left-0 h-[3px] w-0 bg-mint">
-                    </span>
-
-                </button>
+                </a>
 
             </div>
 
 
-            <!-- FORM -->
+            <!-- FORM LOGIN -->
             <form
                 id="authForm"
                 method="POST"
-                action="{{ url('/login') }}"
+                action="{{ route('login.post') }}"
                 class="space-y-5"
                 autocomplete="off"
             >
 
                 @csrf
-
-
-                <!-- NAMA LENGKAP -->
-                <div id="nameField" class="hidden">
-
-                    <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        placeholder="Nama Lengkap"
-                        autocomplete="off"
-                        class="w-full rounded-xl border border-[#3a403d] bg-transparent px-4 py-4 text-base text-white outline-none placeholder:text-[#777e7a] focus:border-mint focus:ring-2 focus:ring-mint/15"
-                    >
-
-                </div>
 
 
                 <!-- EMAIL -->
@@ -267,22 +238,6 @@
                 </div>
 
 
-                <!-- KONFIRMASI PASSWORD -->
-                <div id="confirmPasswordField" class="hidden">
-
-                    <input
-                        type="password"
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        minlength="6"
-                        placeholder="Konfirmasi Password"
-                        autocomplete="new-password"
-                        class="w-full rounded-xl border border-[#3a403d] bg-transparent px-4 py-4 text-base text-white outline-none placeholder:text-[#777e7a] focus:border-mint focus:ring-2 focus:ring-mint/15"
-                    >
-
-                </div>
-
-
                 <!-- TOMBOL SUBMIT -->
                 <button
                     id="submitButton"
@@ -295,18 +250,17 @@
             </form>
 
 
-            <!-- PINDAH HALAMAN -->
-            <p id="switchText" class="mt-6 text-center text-base text-[#9ba19e]">
+            <!-- PINDAH KE REGISTER -->
+            <p class="mt-6 text-center text-base text-[#9ba19e]">
 
                 Belum punya akun?
 
-                <button
-                    type="button"
-                    onclick="setMode('register')"
+                <a
+                    href="{{ url('/register') }}"
                     class="text-white underline underline-offset-4 hover:text-mint"
                 >
                     Daftar di sini
-                </button>
+                </a>
 
             </p>
 
@@ -318,121 +272,10 @@
     <!-- JAVASCRIPT -->
     <script>
 
-        let mode = 'login';
-
-        const authForm = document.getElementById('authForm');
-
-        const emailInput = document.getElementById('email');
-        const passwordInput = document.getElementById('password');
-
-        const nameInput = document.getElementById('name');
-        const nameField = document.getElementById('nameField');
-
-        const confirmPasswordInput = document.getElementById('password_confirmation');
-        const confirmPasswordField = document.getElementById('confirmPasswordField');
-
-        const loginTab = document.getElementById('loginTab');
-        const registerTab = document.getElementById('registerTab');
-
-        const loginLine = document.getElementById('loginLine');
-        const registerLine = document.getElementById('registerLine');
-
-        const submitButton = document.getElementById('submitButton');
-        const switchText = document.getElementById('switchText');
-
-
-        // KOSONGKAN FORM SAAT HALAMAN DIBUKA
-        window.addEventListener('pageshow', function () {
-
-            emailInput.value = '';
-            passwordInput.value = '';
-            nameInput.value = '';
-            confirmPasswordInput.value = '';
-
-        });
-
-
-        // GANTI MODE LOGIN DAN REGISTER
-        function setMode(type) {
-
-            mode = type;
-
-            const isLogin = mode === 'login';
-
-            // Action form
-            authForm.action = isLogin
-                ? "{{ url('/login') }}"
-                : "{{ url('/register') }}";
-
-            // Field nama
-            nameField.classList.toggle('hidden', isLogin);
-            nameInput.required = !isLogin;
-
-            // Field konfirmasi password
-            confirmPasswordField.classList.toggle('hidden', isLogin);
-            confirmPasswordInput.required = !isLogin;
-
-            // Mode password
-            passwordInput.autocomplete = isLogin
-                ? 'current-password'
-                : 'new-password';
-
-            // Tab login
-            loginTab.className =
-                'relative pb-4 text-xl ' +
-                (isLogin
-                    ? 'font-semibold text-white'
-                    : 'font-medium text-[#858b88]');
-
-            // Tab register
-            registerTab.className =
-                'relative pb-4 text-xl ' +
-                (!isLogin
-                    ? 'font-semibold text-white'
-                    : 'font-medium text-[#858b88]');
-
-            // Garis login
-            loginLine.className =
-                'absolute -bottom-[3px] left-0 h-[3px] bg-mint transition-all ' +
-                (isLogin ? 'w-full' : 'w-0');
-
-            // Garis register
-            registerLine.className =
-                'absolute -bottom-[3px] left-0 h-[3px] bg-mint transition-all ' +
-                (!isLogin ? 'w-full' : 'w-0');
-
-            // Tombol submit
-            submitButton.textContent = isLogin
-                ? 'Masuk ke akun'
-                : 'Buat akun';
-
-            // Teks bawah
-            switchText.innerHTML = isLogin
-                ? `Belum punya akun?
-                    <button type="button"
-                    onclick="setMode('register')"
-                    class="text-white underline underline-offset-4 hover:text-mint">
-                    Daftar di sini
-                    </button>`
-                : `Sudah punya akun?
-                    <button type="button"
-                    onclick="setMode('login')"
-                    class="text-white underline underline-offset-4 hover:text-mint">
-                    Masuk di sini
-                    </button>`;
-
-            // Kosongkan seluruh input
-            emailInput.value = '';
-            passwordInput.value = '';
-            nameInput.value = '';
-            confirmPasswordInput.value = '';
-
-        }
-
-
         // TAMPILKAN / SEMBUNYIKAN PASSWORD
         function togglePassword() {
 
+            const passwordInput = document.getElementById('password');
             const eyeIcon = document.getElementById('eyeIcon');
 
             if (passwordInput.type === 'password') {
@@ -442,8 +285,7 @@
                 eyeIcon.innerHTML = `
                     <path d="M3 3l18 18"/>
                     <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
-                    <path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-4 4.6"/>
-                    <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3-.5"/>
+                    <path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7s-3.6 7-10 7-10-7-10-7Z"/>
                 `;
 
             } else {
