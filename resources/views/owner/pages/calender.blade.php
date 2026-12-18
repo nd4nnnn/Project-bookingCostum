@@ -29,7 +29,8 @@
 
 @php
     $user = auth()->user();
-    $shop = $shop ?? ($user?->shop ?? null);
+    $userName = data_get($user, 'name') ?? 'Budi Santoso';
+    $shop = $shop ?? (data_get($user, 'shop') ?? null);
     $shopName = data_get($shop, 'name') ?? data_get($shop, 'nama_studio') ?? 'ELVORN STUDIO';
     $shopSlug = data_get($shop, 'slug');
 
@@ -45,6 +46,7 @@
     $profileUrl = \Illuminate\Support\Facades\Route::has('owner.profile') ? route('owner.profile') : url('/owner/profil');
     $upgradeUrl = \Illuminate\Support\Facades\Route::has('owner.upgrade') ? route('owner.upgrade') : url('/owner/upgrade');
     $logoutUrl = \Illuminate\Support\Facades\Route::has('logout') ? route('logout') : url('/logout');
+    $quotaStoreUrl = \Illuminate\Support\Facades\Route::has('owner.quotas.store') ? route('owner.quotas.store') : url('/owner/quotas');
 @endphp
 
 <div class="flex min-h-screen">
@@ -65,15 +67,15 @@
             </div>
         </div>
 
-        <a href="{{ $publicShopUrl }}" class="bg-[#29B373]/20 text-[#29B373] rounded-xl py-3 px-4 text-sm font-bold mb-5">
-            ↗ Lihat Lapak Publik
+        <a href="{{ $publicShopUrl }}" class="bg-[#29B373]/20 text-[#29B373] hover:bg-[#29B373]/30 rounded-xl py-3 px-4 text-sm font-bold mb-5 transition">
+            Lihat Lapak Publik ↗
         </a>
 
         <div class="border-t border-[#242927] mb-4"></div>
 
         <nav class="space-y-2 text-sm">
 
-            <a href="{{ $dpUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] rounded-xl">
+            <a href="{{ $dpUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
                 ◉ Verifikasi DP
             </a>
 
@@ -81,19 +83,19 @@
                 ▦ Kelola Kalender
             </a>
 
-            <a href="{{ $productionUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] rounded-xl">
+            <a href="{{ $productionUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
                 ⟳ Update Produksi
             </a>
 
-            <a href="{{ $catalogUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] rounded-xl">
-                ▣ Portofolio & Harga
+            <a href="{{ $catalogUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
+                ▣ Portofolio &amp; Harga
             </a>
 
-            <a href="{{ $profileUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] rounded-xl">
-                ♙ Profil & Akun
+            <a href="{{ $profileUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
+                ♙ Profil &amp; Akun
             </a>
 
-            <a href="{{ $upgradeUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] rounded-xl">
+            <a href="{{ $upgradeUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
                 ◈ Upgrade Lapak
                 <span class="ml-auto bg-[#29B373] text-black text-[10px] px-2 py-1 rounded font-bold">PRO</span>
             </a>
@@ -102,8 +104,8 @@
 
         <form method="POST" action="{{ $logoutUrl }}" class="mt-auto">
             @csrf
-            <button type="submit" class="w-full text-left text-sm text-[#89918D] hover:text-white py-2">
-                ↪ Keluar
+            <button type="submit" class="w-full text-left text-sm text-[#89918D] hover:text-white py-2 transition">
+                Keluar ({{ $userName }})
             </button>
         </form>
 
@@ -128,6 +130,12 @@
             </button>
 
         </div>
+
+        @if (session('success'))
+            <div class="mb-5 rounded-xl border border-[#29B373]/40 bg-[#29B373]/15 px-4 py-3 text-sm font-medium text-[#45D995]">
+                {{ session('success') }}
+            </div>
+        @endif
 
         <!-- STATISTIK -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
@@ -245,23 +253,30 @@
             <button type="button" onclick="closeModal()" class="text-[#929A96] hover:text-white text-xl">✕</button>
         </div>
 
-        <form id="scheduleForm" class="space-y-4">
+        <form id="scheduleForm" method="POST" action="{{ $quotaStoreUrl }}" class="space-y-4">
+            @csrf
 
             <div>
                 <label class="text-xs text-[#929A96] block mb-2">Nama Jadwal</label>
-                <input id="eventName" type="text" required placeholder="Contoh: Produksi Rizky"
+                <input id="eventName" name="label" type="text" required placeholder="Contoh: Produksi Rizky"
                     class="w-full bg-[#0B0C0C] border border-[#303935] rounded-xl p-3 text-sm outline-none focus:border-[#29B373]">
             </div>
 
             <div>
                 <label class="text-xs text-[#929A96] block mb-2">Tanggal</label>
-                <input id="eventDate" type="date" required
+                <input id="eventDate" name="date" type="date" required
+                    class="w-full bg-[#0B0C0C] border border-[#303935] rounded-xl p-3 text-sm outline-none focus:border-[#29B373]">
+            </div>
+
+            <div>
+                <label class="text-xs text-[#929A96] block mb-2">Kuota Maksimal (Pcs)</label>
+                <input id="eventQuota" name="max_quota" type="number" min="0" value="{{ data_get($shop, 'default_daily_quota') ?? 50 }}" required
                     class="w-full bg-[#0B0C0C] border border-[#303935] rounded-xl p-3 text-sm outline-none focus:border-[#29B373]">
             </div>
 
             <div>
                 <label class="text-xs text-[#929A96] block mb-2">Jenis Jadwal</label>
-                <select id="eventType"
+                <select id="eventType" name="type"
                     class="w-full bg-[#0B0C0C] border border-[#303935] rounded-xl p-3 text-sm outline-none focus:border-[#29B373]">
                     <option value="production">Produksi</option>
                     <option value="deadline">Deadline</option>
@@ -284,13 +299,16 @@
     let currentDate = new Date();
     let selectedDate = new Date();
 
-    let schedules = @json($schedules ?? [
-        ['date' => '2026-12-12', 'name' => 'Produksi Rizky Pratama', 'type' => 'production'],
-        ['date' => '2026-12-14', 'name' => 'Produksi Andi Wijaya', 'type' => 'production'],
-        ['date' => '2026-12-18', 'name' => 'Deadline Order Kaos', 'type' => 'deadline'],
-        ['date' => '2026-12-21', 'name' => 'Pertemuan Pelanggan', 'type' => 'meeting'],
-        ['date' => '2026-12-25', 'name' => 'Produksi Custom', 'type' => 'production'],
-    ]);
+    const dbSchedules = @json($schedules ?? []);
+    const defaultSchedules = [
+        { date: '2026-12-12', name: 'Produksi Rizky Pratama', type: 'production' },
+        { date: '2026-12-14', name: 'Produksi Andi Wijaya', type: 'production' },
+        { date: '2026-12-18', name: 'Deadline Order Kaos', type: 'deadline' },
+        { date: '2026-12-21', name: 'Pertemuan Pelanggan', type: 'meeting' },
+        { date: '2026-12-25', name: 'Produksi Custom', type: 'production' }
+    ];
+
+    let schedules = dbSchedules.length ? dbSchedules : defaultSchedules;
 
     const monthNames = [
         'Januari', 'Februari', 'Maret', 'April',
@@ -477,22 +495,18 @@
     }
 
     document.getElementById('scheduleForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-
         const name = document.getElementById('eventName').value.trim();
         const date = document.getElementById('eventDate').value;
         const type = document.getElementById('eventType').value;
 
-        if (!name || !date) return;
+        if (!name || !date) {
+            e.preventDefault();
+            return;
+        }
 
+        // Biarkan form submit ke Laravel (`owner.quotas.store`) supaya tersimpan di DB;
+        // jika route tidak ada/gagal, bisa tetap ter-preview lokal.
         schedules.push({ name, date, type });
-
-        selectedDate = new Date(date + 'T00:00:00');
-        currentDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
-
-        this.reset();
-        closeModal();
-        renderCalendar();
     });
 
     function deleteSchedule(index) {
