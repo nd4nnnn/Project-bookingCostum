@@ -170,4 +170,124 @@ class MarketplaceController extends Controller
 
         return view('marketplace.show', compact('shop', 'quotas', 'selectedProduct'));
     }
+
+    // Halaman Khusus Hasil Pencarian (ala Shopee)
+    public function search(Request $request)
+    {
+        $keyword = trim((string) $request->search);
+        $today = now()->toDateString();
+        $minBestSellerPcs = 100;
+
+        $allProducts = Product::with('shop')
+            ->whereHas('shop', fn($q) => $q->where('status', 'approved'))
+            ->latest()
+            ->get();
+
+        $productsByShop = $allProducts->groupBy('shop_id')->map(function ($items) {
+            return $items->sortByDesc(fn($p) => mb_strlen((string) $p->name))->values();
+        });
+
+        $shopSoldMap = [];
+        $productSoldMap = [];
+
+        $validOrders = Order::all()->reject(function ($ord) {
+            $st = strtolower((string) ($ord->order_status ?? $ord->status ?? $ord->dp_status ?? ''));
+            return in_array($st, ['cancelled', 'rejected', 'batal', 'ditolak']);
+        });
+
+        foreach ($validOrders as $ord) {
+            $qtyVal = (int) ($ord->quantity ?? $ord->qty ?? 0);
+            if ($qtyVal <= 0) continue;
+
+            if (!empty($ord->shop_id)) {
+                $shopSoldMap[$ord->shop_id] = ($shopSoldMap[$ord->shop_id] ?? 0) + $qtyVal;
+            }
+
+            if (!empty($ord->product_id)) {
+                $productSoldMap[$ord->product_id] = ($productSoldMap[$ord->product_id] ?? 0) + $qtyVal;
+            } elseif (!empty($ord->shop_id) && !empty($ord->design_notes) && isset($productsByShop[$ord->shop_id])) {
+                foreach ($productsByShop[$ord->shop_id] as $prod) {
+                    if (!empty($prod->name) && stripos($ord->design_notes, $prod->name) !== false) {
+                        $productSoldMap[$prod->id] = ($productSoldMap[$prod->id] ?? 0) + $qtyVal;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Filter Toko Studio
+        $shopQuery = Shop::where('status', 'approved')
+            ->with(['materials', 'printTypes', 'portfolios']);
+
+        if ($keyword !== '') {
+            $shopQuery->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', '%' . $keyword . '%')
+                    ->orWhere('city', 'like', '%' . $keyword . '%')
+                    ->orWhere('description', 'like', '%' . $keyword . '%')
+                    ->orWhereHas('printTypes', fn($pt) => $pt->where('name', 'like', '%' . $keyword . '%'));
+            });
+        }
+
+        $shops = $shopQuery->latest()->get()->sort(function ($a, $b) use ($today, $shopSoldMap, $minBestSellerPcs) {
+            $aPcs = (int) ($shopSoldMap[$a->id] ?? 0);
+            $bPcs = (int) ($shopSoldMap[$b->id] ?? 0);
+            $aValid = !$a->partner_expires_at || $a->partner_expires_at >= $today;
+            $bValid = !$b->partner_expires_at || $b->partner_expires_at >= $today;
+
+            $aRank = match (true) {
+                $aValid && $a->partner_tier === 'top_750' && $aPcs >= $minBestSellerPcs => 1,
+                $aValid && $a->partner_tier === 'top_750' => 2,
+                $aValid && $a->partner_tier === 'featured_300' => 3,
+                default => 4,
+            };
+            $bRank = match (true) {
+                $bValid && $b->partner_tier === 'top_750' && $bPcs >= $minBestSellerPcs => 1,
+                $bValid && $b->partner_tier === 'top_750' => 2,
+                $bValid && $b->partner_tier === 'featured_300' => 3,
+                default => 4,
+            };
+
+            return $aRank !== $bRank ? ($aRank <=> $bRank) : ($bPcs <=> $aPcs);
+        })->values();
+
+        // Filter Produk Jadi
+        $products = $allProducts;
+        if ($keyword !== '') {
+            $kw = mb_strtolower($keyword);
+            $products = $allProducts->filter(function ($prod) use ($kw) {
+                return str_contains(mb_strtolower((string) $prod->name), $kw)
+                    || str_contains(mb_strtolower((string) $prod->category), $kw)
+                    || str_contains(mb_strtolower((string) ($prod->shop->name ?? '')), $kw)
+                    || str_contains(mb_strtolower((string) ($prod->shop->city ?? '')), $kw);
+            });
+        }
+
+        $products = $products->sort(function ($a, $b) use ($today, $productSoldMap, $minBestSellerPcs) {
+            $aPcs = (int) ($productSoldMap[$a->id] ?? 0);
+            $bPcs = (int) ($productSoldMap[$b->id] ?? 0);
+            $shA = $a->shop;
+            $shB = $b->shop;
+            $aValid = $shA && (!$shA->product_partner_expires_at || $shA->product_partner_expires_at >= $today);
+            $bValid = $shB && (!$shB->product_partner_expires_at || $shB->product_partner_expires_at >= $today);
+            $aTier = $shA->product_partner_tier ?? null;
+            $bTier = $shB->product_partner_tier ?? null;
+
+            $aRank = match (true) {
+                $aValid && $aTier === 'product_top_450' && $aPcs >= $minBestSellerPcs => 1,
+                $aValid && $aTier === 'product_top_450' => 2,
+                $aValid && $aTier === 'product_featured_200' => 3,
+                default => 4,
+            };
+            $bRank = match (true) {
+                $bValid && $bTier === 'product_top_450' && $bPcs >= $minBestSellerPcs => 1,
+                $bValid && $bTier === 'product_top_450' => 2,
+                $bValid && $bTier === 'product_featured_200' => 3,
+                default => 4,
+            };
+
+            return $aRank !== $bRank ? ($aRank <=> $bRank) : ($bPcs <=> $aPcs);
+        })->values();
+
+        return view('marketplace.search', compact('shops', 'products', 'shopSoldMap', 'productSoldMap', 'keyword'));
+    }
 }

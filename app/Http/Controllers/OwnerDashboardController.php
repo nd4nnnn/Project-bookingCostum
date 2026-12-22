@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\View;
 
 class OwnerDashboardController extends Controller
 {
@@ -30,8 +29,8 @@ class OwnerDashboardController extends Controller
     // Halaman 1: Verifikasi DP & Statistik
     public function dp()
     {
-        $shop =$this->getOwnerShop();
-        $orders = Order::where('shop_id',$shop->id)
+        $shop = $this->getOwnerShop();
+        $orders = Order::where('shop_id', $shop->id)
             ->with(['material', 'printType'])
             ->latest()
             ->get();
@@ -42,48 +41,23 @@ class OwnerDashboardController extends Controller
     // Halaman 2: Kontrol Kuota Kalender
     public function calendar()
     {
-        $shop =$this->getOwnerShop();
-        $quotas = ProductionQuota::where('shop_id',$shop->id)
+        $shop = $this->getOwnerShop();
+        $quotas = ProductionQuota::where('shop_id', $shop->id)
             ->get()
             ->keyBy('date');
 
-        $schedules = ProductionQuota::where('shop_id',$shop->id)
-            ->orderBy('date')
-            ->get()
-            ->map(function ($q) {
-                $type =$q->is_closed ? 'deadline' : 'production';
-                $label =$q->is_closed
-                    ? "Tutup Kuota ({$q->used_quota}/{$q->max_quota} Pcs)"
-                    : "Kuota {$q->used_quota}/{$q->max_quota} Pcs";
-
-                return [
-                    'date' => (string) $q->date,
-                    'name' => $label,
-                    'type' => $type,
-                ];
-            })
-            ->values()
-            ->all();
-
-        $usedQuota = (int) ProductionQuota::where('shop_id',$shop->id)->sum('used_quota');
-
-        $viewName = View::exists('owner.pages.calendar')
-            ? 'owner.pages.calendar'
-            : 'owner.pages.calender';
-
-        return view($viewName, compact('shop', 'quotas', 'schedules', 'usedQuota'));
+        return view('owner.pages.calendar', compact('shop', 'quotas'));
     }
 
     // Halaman 3: Update Tahapan Produksi
     public function production()
     {
-        $shop =$this->getOwnerShop();
-        $orders = Order::where('shop_id',$shop->id)
+        $shop = $this->getOwnerShop();
+        $orders = Order::where('shop_id', $shop->id)
             ->latest()
             ->get();
-        $productionStages =$shop->stages_list;
 
-        return view('owner.pages.production', compact('shop', 'orders', 'productionStages'));
+        return view('owner.pages.production', compact('shop', 'orders'));
     }
 
     // Halaman 4: Katalog Bahan, Jenis Sablon, Diskon & Produk Jadi
@@ -109,20 +83,20 @@ class OwnerDashboardController extends Controller
     // Halaman 6: Upgrade Lapak Toko & Produk Jadi
     public function upgrade()
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
         return view('owner.pages.upgrade', compact('shop'));
     }
 
     // 1. Verifikasi / Tolak DP Order (plus metode bayar & bukti transfer)
-    public function verifyDp(Request $request, Order$order)
+    public function verifyDp(Request $request, Order $order)
     {
-        $shop =$this->getOwnerShop();
-        if ($order->shop_id !==$shop->id) {
+        $shop = $this->getOwnerShop();
+        if ($order->shop_id !== $shop->id) {
             abort(403);
         }
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'dp_status'      => ['required', 'in:verified,rejected'],
             'payment_method' => ['nullable', 'string', 'max:50'],
             'dp_proof'       => ['nullable', 'image', 'max:5120'],
@@ -130,14 +104,16 @@ class OwnerDashboardController extends Controller
 
         $extraNotes = [];
         if (!empty($validated['payment_method'])) {
-            $extraNotes[] = 'Metode DP: ' .$validated['payment_method'];
+            $extraNotes[] = 'Metode DP: ' . $validated['payment_method'];
         }
-        if ($request->hasFile('dp_proof')) {$proofPath = $request->file('dp_proof')->store('dp_proofs', 'public');$extraNotes[] = 'Bukti DP: ' . asset('storage/' . $proofPath);
+        if ($request->hasFile('dp_proof')) {
+            $proofPath = $request->file('dp_proof')->store('dp_proofs', 'public');
+            $extraNotes[] = 'Bukti DP: ' . asset('storage/' . $proofPath);
         }
 
-        $updatedNotes =$order->design_notes;
+        $updatedNotes = $order->design_notes;
         if (!empty($extraNotes)) {
-            $updatedNotes = trim(($updatedNotes ? $updatedNotes . ' \vert{} ' : '') . implode(' \vert{} ', $extraNotes));
+            $updatedNotes = trim(($updatedNotes ? $updatedNotes . ' | ' : '') . implode(' | ', $extraNotes));
         }
 
         $order->update([
@@ -149,36 +125,36 @@ class OwnerDashboardController extends Controller
     }
 
     // 2. Update Tahap Produksi Order (Dinamis sesuai tahapan milik studio)
-    public function updateStage(Request $request, Order$order)
+    public function updateStage(Request $request, Order $order)
     {
-        $shop =$this->getOwnerShop();
-        if ($order->shop_id !==$shop->id) {
+        $shop = $this->getOwnerShop();
+        if ($order->shop_id !== $shop->id) {
             abort(403);
         }
 
-        $stages =$shop->stages_list;
+        $stages = $shop->stages_list;
         $maxStage = count($stages);
 
         $request->validate([
             'production_stage' => ['required', 'integer', 'min:1', 'max:' . $maxStage],
         ]);
 
-        $stageIndex = (int)$request->production_stage;
-        $stageName =$stages[$stageIndex - 1] ?? ('Tahap ' .$stageIndex);
+        $stageIndex = (int) $request->production_stage;
+        $stageName = $stages[$stageIndex - 1] ?? ('Tahap ' . $stageIndex);
 
         $order->update([
             'production_stage' => $stageIndex,
         ]);
 
-        return back()->with('success', 'Progres ' . $order->invoice_number . ' diperbarui ke: ' .$stageName . '.');
+        return back()->with('success', 'Progres ' . $order->invoice_number . ' diperbarui ke: ' . $stageName . '.');
     }
 
     // 2B. Simpan Custom Alur Tahapan Produksi Studio (Tanpa Migration)
     public function updateProductionStages(Request $request)
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'stages'   => ['required', 'array', 'min:2', 'max:10'],
             'stages.*' => ['required', 'string', 'max:60'],
         ], [
@@ -187,7 +163,7 @@ class OwnerDashboardController extends Controller
             'stages.*.required' => 'Nama tahapan tidak boleh kosong.',
         ]);
 
-        $cleanStages = array_values(array_map('trim',$validated['stages']));
+        $cleanStages = array_values(array_map('trim', $validated['stages']));
 
         Storage::disk('local')->put(
             "shop_stages/shop_{$shop->id}.json",
@@ -200,12 +176,13 @@ class OwnerDashboardController extends Controller
     // 3. Simpan / Update Kuota Tanggal Tertentu (termasuk klik toggle dari kalender)
     public function storeQuota(Request $request)
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
-        if ($request->boolean('quick_toggle')) {$request->validate(['date' => ['required', 'date']]);
+        if ($request->boolean('quick_toggle')) {
+            $request->validate(['date' => ['required', 'date']]);
 
             $quota = ProductionQuota::firstOrCreate(
-                ['shop_id' => $shop->id, 'date' =>$request->date],
+                ['shop_id' => $shop->id, 'date' => $request->date],
                 ['max_quota' => $shop->default_daily_quota, 'used_quota' => 0, 'is_closed' => false]
             );
 
@@ -214,7 +191,7 @@ class OwnerDashboardController extends Controller
             return back()->with('success', 'Status kuota tanggal ' . $request->date . ' diperbarui.');
         }
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'date'      => ['required', 'date'],
             'max_quota' => ['required', 'integer', 'min:0'],
             'is_closed' => ['nullable', 'boolean'],
@@ -237,9 +214,9 @@ class OwnerDashboardController extends Controller
     // 4. Tambah & Hapus Bahan Kaos
     public function storeMaterial(Request $request)
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name'  => ['required', 'string', 'max:100'],
             'price' => ['required', 'integer', 'min:0'],
         ]);
@@ -251,7 +228,7 @@ class OwnerDashboardController extends Controller
 
     public function destroyMaterial(Material $material)
     {
-        if ($material->shop_id !==$this->getOwnerShop()->id) {
+        if ($material->shop_id !== $this->getOwnerShop()->id) {
             abort(403);
         }
 
@@ -262,9 +239,9 @@ class OwnerDashboardController extends Controller
     // 5. Tambah & Hapus Jenis Sablon
     public function storePrintType(Request $request)
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name'  => ['required', 'string', 'max:100'],
             'price' => ['required', 'integer', 'min:0'],
         ]);
@@ -276,7 +253,7 @@ class OwnerDashboardController extends Controller
 
     public function destroyPrintType(PrintType $printType)
     {
-        if ($printType->shop_id !==$this->getOwnerShop()->id) {
+        if ($printType->shop_id !== $this->getOwnerShop()->id) {
             abort(403);
         }
 
@@ -287,16 +264,16 @@ class OwnerDashboardController extends Controller
     // 6. Tambah & Hapus Portofolio / Logo Studio
     public function storePortfolio(Request $request)
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'title'       => ['required', 'string', 'max:120'],
             'category'    => ['nullable', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:400'],
             'image'       => ['required', 'image', 'max:2048'],
         ]);
 
-        $path =$request->file('image')->store('portfolios', 'public');
+        $path = $request->file('image')->store('portfolios', 'public');
 
         $shop->portfolios()->create([
             'title'       => $validated['title'],
@@ -310,7 +287,7 @@ class OwnerDashboardController extends Controller
 
     public function destroyPortfolio(Portfolio $portfolio)
     {
-        if ($portfolio->shop_id !==$this->getOwnerShop()->id) {
+        if ($portfolio->shop_id !== $this->getOwnerShop()->id) {
             abort(403);
         }
 
@@ -325,9 +302,9 @@ class OwnerDashboardController extends Controller
     // 6B. Tambah, Edit & Hapus Produk Jadi (Kaos + Sablon, Warna, Stok & Diskon Khusus Produk)
     public function storeProduct(Request $request)
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name'             => ['required', 'string', 'max:255'],
             'category'         => ['nullable', 'string', 'max:100'],
             'colors'           => ['nullable', 'string', 'max:150'],
@@ -338,14 +315,15 @@ class OwnerDashboardController extends Controller
             'description'      => ['nullable', 'string', 'max:500'],
         ]);
 
-        $path =$request->file('image')->store('products', 'public');
+        $path = $request->file('image')->store('products', 'public');
 
         $shop->products()->create([
             'name'             => $validated['name'],
             'category'         => $validated['category'] ?? null,
             'colors'           => $validated['colors'] ?? 'Hitam, Putih, Navy',
             'price'            => $validated['price'],
-            'discount_percent' => (int) ($validated['discount_percent'] ?? 0), 'stock'            =>$validated['stock'],
+            'discount_percent' => (int) ($validated['discount_percent'] ?? 0),
+            'stock'            => $validated['stock'],
             'image'            => $path,
             'description'      => $validated['description'] ?? null,
         ]);
@@ -353,13 +331,13 @@ class OwnerDashboardController extends Controller
         return back()->with('success', 'Produk berhasil ditambahkan ke katalog!');
     }
 
-    public function updateProduct(Request $request, Product$product)
+    public function updateProduct(Request $request, Product $product)
     {
-        if ($product->shop_id !==$this->getOwnerShop()->id) {
+        if ($product->shop_id !== $this->getOwnerShop()->id) {
             abort(403);
         }
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'name'             => ['required', 'string', 'max:255'],
             'category'         => ['nullable', 'string', 'max:100'],
             'colors'           => ['nullable', 'string', 'max:150'],
@@ -369,12 +347,12 @@ class OwnerDashboardController extends Controller
             'image'            => ['nullable', 'image', 'max:3072'],
         ]);
 
-        $imagePath =$product->image;
+        $imagePath = $product->image;
         if ($request->hasFile('image')) {
             if ($product->image) {
                 Storage::disk('public')->delete($product->image);
             }
-            $imagePath =$request->file('image')->store('products', 'public');
+            $imagePath = $request->file('image')->store('products', 'public');
         }
 
         $product->update([
@@ -382,7 +360,8 @@ class OwnerDashboardController extends Controller
             'category'         => $validated['category'] ?? null,
             'colors'           => $validated['colors'] ?: 'Hitam, Putih, Navy',
             'price'            => $validated['price'],
-            'discount_percent' => (int) ($validated['discount_percent'] ?? 0), 'stock'            =>$validated['stock'],
+            'discount_percent' => (int) ($validated['discount_percent'] ?? 0),
+            'stock'            => $validated['stock'],
             'image'            => $imagePath,
         ]);
 
@@ -391,7 +370,7 @@ class OwnerDashboardController extends Controller
 
     public function destroyProduct(Product $product)
     {
-        if ($product->shop_id !==$this->getOwnerShop()->id) {
+        if ($product->shop_id !== $this->getOwnerShop()->id) {
             abort(403);
         }
 
@@ -406,11 +385,12 @@ class OwnerDashboardController extends Controller
     // 7. Update Profil Akun Pemilik, Kuota Harian, Diskon Toko & Profil Studio
     public function updateShop(Request $request)
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
-        /** @var \App\Models\User $user */$user = Auth::user();
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'owner_name'          => ['nullable', 'string', 'max:100'],
             'owner_phone'         => ['nullable', 'string', 'max:20'],
             'name'                => ['required', 'string', 'max:100'],
@@ -421,7 +401,8 @@ class OwnerDashboardController extends Controller
             'description'         => ['nullable', 'string', 'max:500'],
         ]);
 
-        if (!empty($validated['owner_name']) || !empty($validated['owner_phone'])) {$user->update([
+        if (!empty($validated['owner_name']) || !empty($validated['owner_phone'])) {
+            $user->update([
                 'name'  => $validated['owner_name'] ?? $user->name,
                 'phone' => $validated['owner_phone'] ?? $user->phone,
             ]);
@@ -432,7 +413,7 @@ class OwnerDashboardController extends Controller
             'city'                => $validated['city'],
             'whatsapp'            => $validated['whatsapp'],
             'default_daily_quota' => $validated['default_daily_quota'] ?? $shop->default_daily_quota,
-            'discount_percent'    => $request->has('discount_percent') ? (int) $validated['discount_percent'] :$shop->discount_percent,
+            'discount_percent'    => $request->has('discount_percent') ? (int) $validated['discount_percent'] : $shop->discount_percent,
             'description'         => $validated['description'] ?? $shop->description,
         ]);
 
@@ -442,7 +423,7 @@ class OwnerDashboardController extends Controller
     // 8. Tripwire Rp99.000: Request Fast-Track Approved & Auto-Setup Katalog
     public function requestFastTrack(Request $request)
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
         $shop->update([
             'fast_track_status' => 'requested',
@@ -454,13 +435,13 @@ class OwnerDashboardController extends Controller
     // 9. Profit Maximizer: Request Sewa Lapak Toko Studio & Produk Jadi
     public function requestTopPartner(Request $request)
     {
-        $shop =$this->getOwnerShop();
+        $shop = $this->getOwnerShop();
 
-        $validated =$request->validate([
+        $validated = $request->validate([
             'package' => ['required', 'in:featured_300,top_750,product_featured_200,product_top_450'],
         ]);
 
-        $pkg =$validated['package'];
+        $pkg = $validated['package'];
         $isProductPkg = str_starts_with($pkg, 'product_');
 
         if ($isProductPkg) {
@@ -486,7 +467,7 @@ class OwnerDashboardController extends Controller
             'product_top_450'      => 'Top Product Partner #1 (Rp450.000/bulan)',
         ];
 
-        $label =$packageLabels[$pkg] ?? $pkg;
+        $label = $packageLabels[$pkg] ?? $pkg;
 
         return back()->with('success', 'Pengajuan paket ' . $label . ' berhasil dibuat! Selesaikan pembayaran agar etalase langsung naik ke posisi teratas.');
     }
