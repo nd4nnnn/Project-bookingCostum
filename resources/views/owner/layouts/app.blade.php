@@ -14,22 +14,55 @@
 </head>
 <body class="bg-[#0B0C0C] text-[#F5F7F6] min-h-screen flex flex-col lg:flex-row">
 
-    {{-- Sidebar Kiri --}}
-    <aside class="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen bg-[#0F1110] border-b lg:border-b-0 lg:border-r border-[#1E2220] flex flex-col justify-between shrink-0 z-30">
-        <div>
+    {{-- Topbar Mobile (Tombol 3 Garis) --}}
+    <header class="lg:hidden sticky top-0 z-30 h-16 px-4 bg-[#0F1110]/95 backdrop-blur-md border-b border-[#1E2220] flex items-center justify-between shrink-0">
+        <a href="{{ route('landing') }}" class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-[#29B373]/15 border border-[#29B373]/30 flex items-center justify-center text-[#29B373] shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+            </div>
+            <div class="truncate">
+                <span class="block text-sm font-extrabold tracking-[0.14em] uppercase leading-tight truncate">{{ $shop->name }}</span>
+                <span class="block text-[10px] text-[#29B373] font-semibold">INKVIBE MITRA</span>
+            </div>
+        </a>
+
+        <button type="button" onclick="openMobileSidebar()" aria-label="Buka Menu"
+            class="w-10 h-10 rounded-xl bg-[#181B1A] border border-[#262B29] text-[#F5F7F6] hover:border-[#29B373]/50 flex items-center justify-center transition cursor-pointer shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+        </button>
+    </header>
+
+    {{-- Backdrop Gelap Mobile --}}
+    <div id="ownerSidebarBackdrop" onclick="closeMobileSidebar()"
+        class="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm hidden lg:hidden"></div>
+
+    {{-- Sidebar Kiri (Drawer di Mobile, Sticky di Desktop) --}}
+    <aside id="ownerSidebar"
+        class="fixed inset-y-0 left-0 z-50 w-64 max-w-[82vw] bg-[#0F1110] border-r border-[#1E2220] flex flex-col justify-between shrink-0 transform -translate-x-full transition-transform duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:z-30">
+        <div class="overflow-y-auto">
             {{-- Header Logo Studio --}}
-            <div class="px-6 h-20 flex items-center justify-between">
-                <a href="{{ route('landing') }}" class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-[#29B373]/15 border border-[#29B373]/30 flex items-center justify-center text-[#29B373]">
+            <div class="px-6 h-20 flex items-center justify-between gap-2">
+                <a href="{{ route('landing') }}" class="flex items-center gap-3 min-w-0">
+                    <div class="w-8 h-8 rounded-lg bg-[#29B373]/15 border border-[#29B373]/30 flex items-center justify-center text-[#29B373] shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                         </svg>
                     </div>
-                    <div>
-                        <span class="block text-sm font-extrabold tracking-[0.16em] uppercase leading-tight">{{ $shop->name }}</span>
+                    <div class="truncate">
+                        <span class="block text-sm font-extrabold tracking-[0.16em] uppercase leading-tight truncate">{{ $shop->name }}</span>
                         <span class="block text-[10px] text-[#29B373] font-semibold">INKVIBE MITRA</span>
                     </div>
                 </a>
+
+                {{-- Tombol Tutup (X) Khusus Mobile --}}
+                <button type="button" onclick="closeMobileSidebar()" aria-label="Tutup Menu"
+                    class="lg:hidden w-8 h-8 rounded-lg hover:bg-[#181B1A] text-[#8E9491] hover:text-[#F5F7F6] flex items-center justify-center text-xl leading-none transition cursor-pointer shrink-0">
+                    &times;
+                </button>
             </div>
 
             {{-- Pintasan Ngintip Lapak Publik Studio --}}
@@ -41,7 +74,7 @@
                 </a>
             </div>
 
-            {{-- Navigasi Menu Sidebar (Tiap Menu Punya Route Sendiri) --}}
+            {{-- Navigasi Menu Sidebar --}}
             @php
                 $navMenus = [
                     ['route' => 'owner.verifikasi', 'label' => 'Verifikasi DP'],
@@ -53,13 +86,13 @@
                 ];
             @endphp
 
-            <nav class="px-4 py-2 flex lg:flex-col gap-1.5 overflow-x-auto">
+            <nav class="px-4 py-2 flex flex-col gap-1.5">
                 @foreach ($navMenus as $menu)
                     @php
                         $isActive = request()->routeIs($menu['route']);
                     @endphp
-                    <a href="{{ route($menu['route']) }}"
-                        class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm transition whitespace-nowrap {{ $isActive ? 'bg-[#181B1A] border border-[#262B29] font-semibold text-[#F5F7F6]' : 'font-medium text-[#8E9491] hover:text-[#F5F7F6] hover:bg-[#151817]' }}">
+                    <a href="{{ route($menu['route']) }}" onclick="closeMobileSidebar()"
+                        class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-sm transition whitespace-nowrap {{ $isActive ? 'bg-[#181B1A] border border-[#262B29] font-semibold text-[#F5F7F6]' : 'font-medium text-[#8E9491] hover:text-[#F5F7F6] hover:bg-[#151817]' }}">
                         <span>{{ $menu['label'] }}</span>
                         @if (!empty($menu['badge']))
                             <span class="px-2 py-0.5 rounded-full bg-[#29B373]/15 text-[#29B373] text-[10px] font-extrabold">
@@ -75,7 +108,7 @@
         <div class="p-4 lg:p-6 border-t border-[#1E2220] lg:border-t-0">
             <form id="ownerLogoutForm" method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="button" onclick="openLogoutModal()"
+                <button type="button" onclick="closeMobileSidebar(); openLogoutModal();"
                     class="text-xs text-[#8E9491] hover:text-[#F2A6A6] transition cursor-pointer">
                     Keluar ({{ auth()->user()->name }})
                 </button>
@@ -84,7 +117,7 @@
     </aside>
 
     {{-- Main Content --}}
-    <main class="flex-1 px-5 sm:px-8 xl:px-10 py-8 max-w-7xl w-full">
+    <main class="flex-1 px-5 sm:px-8 xl:px-10 py-6 lg:py-8 max-w-7xl w-full">
         {{-- Pop-up Toast Notifikasi Otomatis Hilang dalam 3.5 Detik --}}
         @if (session('success') || $errors->any())
             <div id="ownerToastAlert"
@@ -108,8 +141,32 @@
     {{-- Semua Pop-up Modal Global --}}
     @include('owner.partials.modals')
 
-    {{-- Helper Preview Gambar & Auto-Hide Toast --}}
+    {{-- Helper Sidebar Mobile, Preview Gambar & Auto-Hide Toast --}}
     <script>
+        function openMobileSidebar() {
+            const sidebar = document.getElementById('ownerSidebar');
+            const backdrop = document.getElementById('ownerSidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('translate-x-0');
+            backdrop.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('ownerSidebar');
+            const backdrop = document.getElementById('ownerSidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.remove('translate-x-0');
+            backdrop.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeMobileSidebar();
+        });
+
         function dismissOwnerToast() {
             const toast = document.getElementById('ownerToastAlert');
             if (!toast) return;
