@@ -1,282 +1,235 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Update Tahapan Produksi &amp; Pelunasan — InkVibe</title>
+@extends('owner.layouts.app')
 
-    <script src="https://cdn.tailwindcss.com"></script>
+@section('title', 'Update Produksi')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                    }
-                }
-            }
+@section('content')
+    @php
+        $stagesList = $shop->stages_list;
+        $totalStages = count($stagesList);
+        $stageOptions = [];
+        foreach ($stagesList as $idx => $label) {
+            $stageOptions[$idx + 1] = $label;
         }
-    </script>
-</head>
+    @endphp
 
-<body class="bg-[#0B0C0C] text-[#F5F7F6] min-h-screen font-sans antialiased">
-
-@php
-    $user = auth()->user();
-    $userName = data_get($user, 'name') ?? 'Budi Santoso';
-    $shop = $shop ?? (data_get($user, 'shop') ?? null);
-    $shopName = data_get($shop, 'name') ?? data_get($shop, 'nama_studio') ?? 'ELVORN STUDIO';
-    $shopSlug = data_get($shop, 'slug');
-
-    $landingUrl = \Illuminate\Support\Facades\Route::has('landing') ? route('landing') : url('/');
-    $publicShopUrl = ($shopSlug && \Illuminate\Support\Facades\Route::has('shops.show'))
-        ? route('shops.show', ['shop' => $shopSlug])
-        : $landingUrl;
-
-    $dpUrl = \Illuminate\Support\Facades\Route::has('owner.verifikasi') ? route('owner.verifikasi') : url('/owner/verifikasi');
-    $calendarUrl = \Illuminate\Support\Facades\Route::has('owner.calendar') ? route('owner.calendar') : url('/owner/kalender');
-    $productionUrl = \Illuminate\Support\Facades\Route::has('owner.production') ? route('owner.production') : url('/owner/produksi');
-    $catalogUrl = \Illuminate\Support\Facades\Route::has('owner.catalog') ? route('owner.catalog') : url('/owner/katalog');
-    $profileUrl = \Illuminate\Support\Facades\Route::has('owner.profile') ? route('owner.profile') : url('/owner/profil');
-    $upgradeUrl = \Illuminate\Support\Facades\Route::has('owner.upgrade') ? route('owner.upgrade') : url('/owner/upgrade');
-    $logoutUrl = \Illuminate\Support\Facades\Route::has('logout') ? route('logout') : url('/logout');
-
-    $stages = $productionStages ?? [
-        'Antrean Desain',
-        'Persiapan Film & Screen',
-        'Proses Sablon',
-        'Curing & Finishing',
-        'Quality Control',
-        'Siap Kirim / Selesai',
-    ];
-
-    $ordersList = $orders ?? [
-        [
-            'id' => 1,
-            'invoice_number' => 'INV-2026-0042',
-            'customer_name' => 'Andi Wijaya',
-            'qty' => 30,
-            'schedule_label' => '14 Des 2026',
-            'total_price' => 2100000,
-            'dp_status' => 'verified',
-            'badge' => 'Produksi',
-            'production_stage' => 3,
-        ],
-        [
-            'id' => 2,
-            'invoice_number' => 'INV-2026-0045',
-            'customer_name' => 'Rizky Pratama',
-            'qty' => 50,
-            'schedule_label' => '12 Des 2026',
-            'total_price' => 3750000,
-            'dp_status' => 'pending',
-            'badge' => 'Menunggu DP',
-            'production_stage' => 1,
-        ],
-    ];
-@endphp
-
-<div class="flex min-h-screen">
-
-    <!-- SIDEBAR -->
-    <aside class="hidden lg:flex w-[280px] shrink-0 bg-[#101412] border border-[#242927] rounded-2xl m-4 p-5 flex-col fixed top-0 bottom-0">
-
-        <div class="flex items-center gap-3 mb-8">
-            <div class="w-12 h-12 rounded-xl bg-[#29B373]/20 flex items-center justify-center text-[#29B373] text-2xl">
-                ⚡
+    <div class="space-y-6">
+        {{-- Header & Tombol Buka Pengaturan Tahapan --}}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold">Update Tahapan Produksi &amp; Pelunasan</h1>
+                <p class="text-xs sm:text-sm text-[#8E9491] mt-1">Pilih tahap pengerjaan terbaru atau sesuaikan jumlah tahapan produksi khusus studio Anda.</p>
             </div>
 
-            <div class="min-w-0">
-                <h1 class="font-extrabold text-lg truncate">{{ $shopName }}</h1>
-                <span class="text-[10px] font-bold text-[#29B373] bg-[#29B373]/10 px-2 py-1 rounded">
-                    INKVIBE MITRA
-                </span>
-            </div>
-        </div>
-
-        <a href="{{ $publicShopUrl }}" class="bg-[#29B373]/20 text-[#29B373] hover:bg-[#29B373]/30 rounded-xl py-3 px-4 text-sm font-bold mb-5 transition">
-            Lihat Lapak Publik ↗
-        </a>
-
-        <div class="border-t border-[#242927] mb-4"></div>
-
-        <nav class="space-y-2 text-sm">
-
-            <a href="{{ $dpUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
-                ◉ Verifikasi DP
-            </a>
-
-            <a href="{{ $calendarUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
-                ▦ Kelola Kalender
-            </a>
-
-            <a href="{{ $productionUrl }}" class="flex items-center gap-3 p-3 bg-[#242927] text-white rounded-xl font-semibold">
-                ⟳ Update Produksi
-            </a>
-
-            <a href="{{ $catalogUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
-                ▣ Portofolio &amp; Harga
-            </a>
-
-            <a href="{{ $profileUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
-                ♙ Profil &amp; Akun
-            </a>
-
-            <a href="{{ $upgradeUrl }}" class="flex items-center gap-3 p-3 text-[#89918D] hover:bg-[#1B211E] hover:text-white rounded-xl transition">
-                ◈ Upgrade Lapak
-                <span class="ml-auto bg-[#29B373] text-black text-[10px] px-2 py-1 rounded font-bold">PRO</span>
-            </a>
-
-        </nav>
-
-        <form method="POST" action="{{ $logoutUrl }}" class="mt-auto">
-            @csrf
-            <button type="submit" class="w-full text-left text-sm text-[#89918D] hover:text-white py-2 transition">
-                Keluar ({{ $userName }})
+            <button type="button" onclick="toggleStageBuilder()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#181C1A] hover:bg-[#222725] border border-[#2C3230] text-xs font-bold text-[#F5F7F6] transition cursor-pointer shrink-0">
+                <svg class="w-4 h-4 text-[#29B373]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                </svg>
+                <span>Atur Tahapan ({{ $totalStages }} Tahap)</span>
             </button>
-        </form>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="flex-1 lg:ml-[312px] p-4 sm:p-6 lg:p-8 min-w-0">
-
-        <!-- HEADER -->
-        <div class="mb-7">
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Update Tahapan Produksi &amp; Pelunasan
-            </h2>
-            <p class="text-sm text-[#858D89] mt-2">
-                Pilih tahap pengerjaan terbaru agar pelanggan bisa memantau progres secara langsung.
-            </p>
         </div>
 
-        @if (session('success'))
-            <div class="mb-5 rounded-xl border border-[#29B373]/40 bg-[#29B373]/15 px-4 py-3 text-sm font-medium text-[#45D995]">
-                {{ session('success') }}
+        {{-- PANEL PENGATURAN TAHAPAN PRODUKSI (DISATUKAN DI HALAMAN PRODUCTION) --}}
+        <div id="stageBuilderPanel" class="hidden bg-[#131514] border border-[#29B373]/40 rounded-2xl p-6 space-y-5 shadow-xl">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded bg-[#29B373]/15 text-[#29B373] text-[10px] font-extrabold uppercase tracking-wider">
+                        Kustomisasi Alur Kerja Studio
+                    </span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-[#F5F7F6] mt-1">Atur Jumlah &amp; Nama Tahapan Produksi</h2>
+                    <p class="text-xs text-[#8E9491] mt-0.5">
+                        Tahap 1 di halaman pelanggan otomatis <strong class="text-[#F5F7F6]">Menunggu Konfirmasi DP</strong>, lalu diikuti daftar tahapan produksi di bawah ini (minimal 2, maksimal 10 tahap).
+                    </p>
+                </div>
+                <button type="button" onclick="toggleStageBuilder()"
+                    class="w-8 h-8 rounded-lg hover:bg-[#1F2422] text-[#8E9491] hover:text-[#F5F7F6] flex items-center justify-center text-lg cursor-pointer">
+                    &times;
+                </button>
             </div>
-        @endif
 
-        @if (session('status'))
-            <div class="mb-5 rounded-xl border border-[#29B373]/40 bg-[#29B373]/15 px-4 py-3 text-sm font-medium text-[#45D995]">
-                {{ session('status') }}
-            </div>
-        @endif
+            <form method="POST" action="{{ route('owner.production-stages.update') }}" class="space-y-4">
+                @csrf
+                @method('PATCH')
 
-        @if ($errors->any())
-            <div class="mb-5 rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-3 text-sm text-red-200">
-                {{ $errors->first() }}
-            </div>
-        @endif
+                {{-- Preview Step 1 (Fixed: Menunggu Konfirmasi DP) --}}
+                <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#0D0E0E]/60 border border-[#222625] opacity-75">
+                    <span class="w-6 h-6 rounded-full bg-[#262B29] text-[#9AA19E] text-xs font-extrabold flex items-center justify-center shrink-0">
+                        1
+                    </span>
+                    <span class="text-xs font-semibold text-[#9AA19E] flex-1">Menunggu Konfirmasi DP</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-[#7C8380]">Otomatis Awal</span>
+                </div>
 
-        <!-- GRID KARTU PESANAN -->
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
-            @foreach ($ordersList as $order)
+                {{-- Daftar Tahapan Produksi yang Bisa Diedit / Tambah / Hapus --}}
+                <div id="stagesContainer" class="space-y-2.5">
+                    @foreach ($stagesList as $index => $stageName)
+                        <div class="stage-row flex items-center gap-2.5">
+                            <span class="stage-step-badge w-6 h-6 rounded-full bg-[#29B373]/15 border border-[#29B373]/40 text-[#29B373] text-xs font-extrabold flex items-center justify-center shrink-0">
+                                {{ $index + 2 }}
+                            </span>
+                            <input type="text" name="stages[]" value="{{ $stageName }}" required maxlength="60"
+                                placeholder="Nama tahapan (mis. Proses Sablon)"
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0D0E0E] border border-[#262B29] text-xs sm:text-sm text-[#F5F7F6] focus:border-[#29B373] focus:outline-none">
+                            <button type="button" onclick="removeStageRow(this)" title="Hapus tahap ini"
+                                class="px-3 py-2.5 rounded-xl bg-[#1A1E1C] hover:bg-[#C75D5D]/20 border border-[#262B29] hover:border-[#C75D5D]/50 text-xs font-bold text-[#F2A6A6] transition cursor-pointer">
+                                Hapus
+                            </button>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#1E2220]">
+                    <button type="button" onclick="addStageRow()"
+                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1A1E1C] hover:bg-[#242927] border border-dashed border-[#29B373]/50 text-xs font-bold text-[#29B373] transition cursor-pointer">
+                        <span>+ Tambah Tahapan</span>
+                    </button>
+
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="resetDefaultStages()"
+                            class="px-4 py-2.5 rounded-xl bg-[#1A1E1C] hover:bg-[#242927] border border-[#2C3230] text-xs font-semibold text-[#9AA19E] transition cursor-pointer">
+                            Reset Default (5 Tahap)
+                        </button>
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-[#29B373] hover:bg-[#239B63] text-[#0B0C0C] text-xs font-extrabold transition cursor-pointer">
+                            Simpan Alur Tahapan
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {{-- DAFTAR ORDER & UPDATE PROGRES --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            @forelse ($orders as $order)
                 @php
-                    $orderId = data_get($order, 'id');
-                    $invoice = data_get($order, 'invoice_number') ?? data_get($order, 'invoice') ?? 'INV-0000';
-                    $customer = data_get($order, 'customer_name') ?? data_get($order, 'customer') ?? 'Pelanggan';
-                    $qty = data_get($order, 'qty') ?? 0;
-                    $scheduleLabel = data_get($order, 'schedule_label') ?? data_get($order, 'production_date') ?? '-';
-                    $total = (int) (data_get($order, 'total_price') ?? data_get($order, 'total') ?? 0);
-
-                    $dpStatus = data_get($order, 'dp_status');
-                    $dpVerified = is_array($order)
-                        ? (bool) (data_get($order, 'dp_verified') ?? ($dpStatus === 'verified'))
-                        : ($dpStatus === 'verified');
-
-                    $badgeText = data_get($order, 'badge') ?? ($dpVerified ? 'Produksi' : 'Menunggu DP');
-                    $currentStageIndex = (int) (data_get($order, 'production_stage') ?? 1);
-
-                    $stageActionUrl = ($orderId && \Illuminate\Support\Facades\Route::has('owner.orders.stage'))
-                        ? route('owner.orders.stage', ['order' => $orderId])
-                        : url("/owner/orders/{$orderId}/stage");
+                    $isDpVerified = $order->dp_status === 'verified';
+                    $currentStage = min((int) $order->production_stage, $totalStages);
+                    $isCompleted = $isDpVerified && $currentStage >= $totalStages;
                 @endphp
-
-                <div class="bg-[#101412] border border-[#242927] rounded-2xl p-6 flex flex-col justify-between gap-6">
-
-                    <!-- HEADER KARTU -->
-                    <div class="flex items-start justify-between gap-4">
-                        <div class="min-w-0">
-                            <h3 class="text-lg font-extrabold tracking-tight text-white">
-                                {{ $invoice }}
-                            </h3>
-                            <p class="text-sm text-[#929A96] mt-1">
-                                {{ $customer }} • {{ $qty }} Pcs
-                            </p>
-                            <p class="text-xs text-[#7D8581] mt-1">
-                                Jadwal: {{ $scheduleLabel }} • Total: Rp {{ number_format($total, 0, ',', '.') }}
+                <div class="bg-[#131514] border border-[#222625] rounded-2xl p-6 space-y-5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-extrabold">{{ $order->invoice_number }}</h2>
+                            <p class="text-xs text-[#C8CECB] mt-1">{{ $order->customer_name }} &bull; {{ $order->quantity }} Pcs</p>
+                            <p class="text-[11px] text-[#7C8380] mt-0.5">
+                                Jadwal: {{ \Carbon\Carbon::parse($order->production_date)->translatedFormat('d M Y') }} &bull; Total: Rp {{ number_format($order->total_price, 0, ',', '.') }}
                             </p>
                         </div>
 
-                        @if ($dpVerified)
-                            <span class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-[#182B42] text-[#7DB2F5] border border-[#2A496E]">
-                                {{ $badgeText }}
+                        @if ($isCompleted)
+                            <span class="px-3 py-1 rounded-full bg-[#29B373]/15 border border-[#29B373]/40 text-[#29B373] text-xs font-bold">
+                                {{ $stageOptions[$totalStages] ?? 'Selesai' }}
+                            </span>
+                        @elseif ($isDpVerified)
+                            <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs font-bold">
+                                Tahap {{ $currentStage }}/{{ $totalStages }}
                             </span>
                         @else
-                            <span class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-[#2E2210] text-[#E5A93C] border border-[#5A421C]">
-                                {{ $badgeText }}
+                            <span class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold">
+                                Menunggu DP
                             </span>
                         @endif
                     </div>
 
-                    <!-- BODY KARTU -->
-                    @if ($dpVerified)
-                        <form method="POST" action="{{ $stageActionUrl }}" class="space-y-5">
+                    @if ($isDpVerified)
+                        <form method="POST" action="{{ route('owner.orders.stage', $order->id) }}" class="space-y-3">
                             @csrf
                             @method('PATCH')
 
                             <div>
-                                <label for="stage-{{ $invoice }}" class="block text-xs font-medium text-[#929A96] mb-2">
-                                    Tahap Produksi Saat Ini:
-                                </label>
-                                <div class="relative">
-                                    <select id="stage-{{ $invoice }}" name="production_stage"
-                                        class="w-full appearance-none bg-[#0D100F] border border-[#2A302D] focus:border-[#29B373] rounded-xl px-4 py-3 pr-10 text-sm text-white outline-none transition">
-                                        @foreach ($stages as $index => $stage)
-                                            @php $stageNumber = $index + 1; @endphp
-                                            <option value="{{ $stageNumber }}" @selected($currentStageIndex === $stageNumber)>
-                                                {{ $stage }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[#858D89] text-xs">
-                                        ▾
-                                    </span>
-                                </div>
+                                <label class="block text-xs text-[#8E9491] mb-2">Tahap Produksi Saat Ini:</label>
+                                <select name="production_stage"
+                                    class="w-full px-4 py-3 rounded-xl bg-[#0D0E0E] border border-[#262B29] text-sm text-[#F5F7F6] focus:border-[#29B373] focus:outline-none">
+                                    @foreach ($stageOptions as $val => $label)
+                                        <option value="{{ $val }}" {{ $currentStage === $val ? 'selected' : '' }}>
+                                            {{ $val }}. {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             </div>
 
                             <button type="submit"
-                                class="w-full bg-[#1C9B63] hover:bg-[#22B373] text-[#07110C] font-extrabold rounded-xl py-3 px-4 text-sm transition">
+                                class="w-full py-3 rounded-xl bg-[#29B373] hover:bg-[#239B63] text-[#0B0C0C] text-xs sm:text-sm font-extrabold transition cursor-pointer">
                                 Simpan &amp; Update Progres
                             </button>
                         </form>
                     @else
-                        <div class="space-y-5">
-                            <div class="bg-[#151917] border border-[#252B28] rounded-xl p-4 text-xs sm:text-sm text-[#9BA39F] leading-relaxed">
-                                DP pesanan ini belum diverifikasi. Verifikasi DP terlebih dahulu di tab <span class="text-white font-semibold">Verifikasi DP</span> agar progres produksi tampil di halaman pelanggan.
-                            </div>
-
-                            <a href="{{ $dpUrl }}"
-                                class="w-full inline-flex items-center justify-center gap-2 bg-[#161B18] hover:bg-[#1E2521] border border-[#2B322E] text-white font-semibold rounded-xl py-3 px-4 text-sm transition">
-                                Ke Tab Verifikasi DP →
+                        <div class="p-4 rounded-xl bg-[#0D0E0E] border border-[#242927] space-y-3">
+                            <p class="text-xs text-[#9AA19E] leading-relaxed">
+                                DP pesanan ini belum diverifikasi. Verifikasi DP terlebih dahulu di halaman <strong class="text-[#F5F7F6]">Verifikasi DP</strong> agar progres produksi tampil di halaman pelanggan.
+                            </p>
+                            <a href="{{ route('owner.verifikasi') }}"
+                                class="block text-center w-full py-2.5 rounded-xl bg-[#1A1E1C] hover:bg-[#242927] border border-[#2C3230] text-[#F5F7F6] text-xs font-bold transition">
+                                Ke Halaman Verifikasi DP &rarr;
                             </a>
                         </div>
                     @endif
-
                 </div>
-            @endforeach
+            @empty
+                <div class="col-span-full bg-[#131514] border border-[#222625] rounded-2xl p-10 text-center text-xs text-[#8E9491]">
+                    Belum ada order untuk diperbarui tahap produksinya.
+                </div>
+            @endforelse
         </div>
+    </div>
+@endsection
 
-    </main>
+@push('scripts')
+<script>
+    function toggleStageBuilder() {
+        const panel = document.getElementById('stageBuilderPanel');
+        panel.classList.toggle('hidden');
+    }
 
-</div>
+    function refreshStageBadges() {
+        const rows = document.querySelectorAll('#stagesContainer .stage-row');
+        rows.forEach((row, index) => {
+            const badge = row.querySelector('.stage-step-badge');
+            if (badge) badge.innerText = index + 2;
+        });
+    }
 
-</body>
-</html>
+    function addStageRow(defaultValue = '') {
+        const container = document.getElementById('stagesContainer');
+        const currentCount = container.querySelectorAll('.stage-row').length;
+        if (currentCount >= 10) {
+            alert('Maksimal 10 tahapan produksi.');
+            return;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'stage-row flex items-center gap-2.5';
+        row.innerHTML = `
+            <span class="stage-step-badge w-6 h-6 rounded-full bg-[#29B373]/15 border border-[#29B373]/40 text-[#29B373] text-xs font-extrabold flex items-center justify-center shrink-0">
+                ${currentCount + 2}
+            </span>
+            <input type="text" name="stages[]" value="${defaultValue}" required maxlength="60"
+                placeholder="Nama tahapan baru..."
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0D0E0E] border border-[#262B29] text-xs sm:text-sm text-[#F5F7F6] focus:border-[#29B373] focus:outline-none">
+            <button type="button" onclick="removeStageRow(this)" title="Hapus tahap ini"
+                class="px-3 py-2.5 rounded-xl bg-[#1A1E1C] hover:bg-[#C75D5D]/20 border border-[#262B29] hover:border-[#C75D5D]/50 text-xs font-bold text-[#F2A6A6] transition cursor-pointer">
+                Hapus
+            </button>
+        `;
+        container.appendChild(row);
+        refreshStageBadges();
+    }
+
+    function removeStageRow(btn) {
+        const container = document.getElementById('stagesContainer');
+        if (container.querySelectorAll('.stage-row').length <= 2) {
+            alert('Minimal harus ada 2 tahapan produksi.');
+            return;
+        }
+        btn.closest('.stage-row').remove();
+        refreshStageBadges();
+    }
+
+    function resetDefaultStages() {
+        const defaults = ['Antrean Produksi', 'Setting Film', 'Proses Sablon', 'Finishing & QC', 'Selesai'];
+        const container = document.getElementById('stagesContainer');
+        container.innerHTML = '';
+        defaults.forEach(name => addStageRow(name));
+    }
+</script>
+@endpush
