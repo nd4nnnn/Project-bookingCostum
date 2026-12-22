@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman Utama Marketplace & Detail Studio
 Route::get('/', [MarketplaceController::class, 'index'])->name('landing');
+Route::get('/cari', [MarketplaceController::class, 'search'])->name('marketplace.search');
 Route::get('/toko/{shop:slug}', [MarketplaceController::class, 'show'])->name('shops.show');
 
 // Group Guest (Belum Login: 1 Login, 2 Register)
@@ -40,9 +41,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
 // Group Owner / Mitra Studio
 Route::middleware(['auth', 'role:owner'])->group(function () {
-    // Alias URL supaya /owner/pending tidak 404
-    Route::redirect('/owner/pending', '/owner/menunggu-verifikasi');
-
     // Halaman ruang tunggu sebelum di-ACC Super Admin
     Route::get('/owner/menunggu-verifikasi', function () {
         $shop = \App\Models\Shop::where('user_id', Auth::id())->firstOrFail();
@@ -52,25 +50,11 @@ Route::middleware(['auth', 'role:owner'])->group(function () {
         return view('owner.pending', compact('shop'));
     })->name('owner.pending');
 
-    // Endpoint cek status ACC via AJAX (tanpa reload penuh)
-    Route::get('/owner/menunggu-verifikasi/check', function () {
-        $shop = \App\Models\Shop::where('user_id', Auth::id())->first();
-        $approved = $shop && $shop->status === 'approved';
-
-        return response()->json([
-            'status'   => $approved ? 'approved' : ($shop->status ?? 'pending'),
-            'redirect' => $approved ? route('owner.verifikasi') : null,
-        ]);
-    })->name('owner.pending.check');
-
     // Request Tripwire Rp99.000 (bisa diklik bahkan saat status masih pending)
     Route::post('/owner/upgrade/fast-track', [OwnerDashboardController::class, 'requestFastTrack'])->name('owner.upgrade.fast-track');
 
     // Menu Dashboard Owner (Wajib sudah di-ACC Super Admin)
     Route::middleware('shop.approved')->group(function () {
-        // Alias typo URL kalender
-        Route::redirect('/owner/calender', '/owner/kalender');
-
         // 6 Halaman Terpisah sesuai Menu Sidebar
         Route::get('/owner/verifikasi', [OwnerDashboardController::class, 'dp'])->name('owner.verifikasi');
         Route::get('/owner/kalender', [OwnerDashboardController::class, 'calendar'])->name('owner.calendar');
