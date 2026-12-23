@@ -18,13 +18,11 @@
     <header class="w-full border-b border-[#1D201F] bg-[#0B0C0C]/95 backdrop-blur sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a href="{{ route('landing') }}" class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-[#29B373]/15 border border-[#29B373]/30 flex items-center justify-center text-[#29B373]">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                        </svg>
+                <a href="{{ route('landing') }}" class="flex items-center gap-3 group">
+                    <div class="w-8 h-8 rounded-lg bg-[#29B373]/15 border border-[#29B373]/30 group-hover:border-[#29B373]/60 flex items-center justify-center text-[#29B373] transition duration-300">
+                        <x-inkvibe-logo class="w-5 h-5" />
                     </div>
-                    <span class="text-sm font-extrabold tracking-[0.2em] uppercase">INKVIBE</span>
+                    <span class="text-sm font-extrabold tracking-[0.22em] text-[#F5F7F6]">INK<span class="text-[#29B373]">VIBE</span></span>
                 </a>
                 <span class="px-2.5 py-0.5 rounded-md bg-[#29B373]/15 border border-[#29B373]/30 text-[#29B373] text-[10px] font-extrabold tracking-wider">
                     SUPER ADMIN
@@ -50,15 +48,12 @@
     </header>
 
     @php
-        // Metrik Paket Toko Studio
         $activeTop750 = $shops->where('partner_tier', 'top_750')->count();
         $activeFeatured300 = $shops->where('partner_tier', 'featured_300')->count();
 
-        // Metrik Paket Produk Jadi
         $activeProductTop450 = $shops->where('product_partner_tier', 'product_top_450')->count();
         $activeProductFeatured200 = $shops->where('product_partner_tier', 'product_featured_200')->count();
 
-        // Metrik Fast-Track
         $activeFastTrack = $shops->where('fast_track_status', 'active')->count();
 
         $totalPaidPartners = $activeTop750 + $activeFeatured300 + $activeProductTop450 + $activeProductFeatured200 + $activeFastTrack;
@@ -78,7 +73,6 @@
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
 
-        {{-- Header Section --}}
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-[#29B373]">Panel Kendali Platform</p>
@@ -102,9 +96,7 @@
             </div>
         @endif
 
-        {{-- 5 Kartu Statistik Dashboard --}}
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {{-- Card 1: Menunggu ACC --}}
             <div class="bg-[#131514] border border-[#222625] rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-medium text-[#8E9491]">Menunggu ACC</span>
@@ -116,7 +108,6 @@
                 </div>
             </div>
 
-            {{-- Card 2: Mitra Aktif --}}
             <div class="bg-[#131514] border border-[#222625] rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-medium text-[#8E9491]">Mitra Aktif</span>
@@ -128,7 +119,6 @@
                 </div>
             </div>
 
-            {{-- Card 3: Total Pelanggan --}}
             <div class="bg-[#131514] border border-[#222625] rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-medium text-[#8E9491]">Total Pelanggan</span>
@@ -142,7 +132,6 @@
                 </div>
             </div>
 
-            {{-- Card 4: Total Order --}}
             <div class="bg-[#131514] border border-[#222625] rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-medium text-[#8E9491]">Total Order</span>
@@ -156,7 +145,6 @@
                 </div>
             </div>
 
-            {{-- Card 5: Paket & Monetisasi --}}
             <div class="col-span-2 md:col-span-1 bg-gradient-to-b from-[#17221D] to-[#131514] border border-[#29B373]/40 rounded-2xl p-5 flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-[#29B373]">Paket &amp; Monetisasi</span>
@@ -180,7 +168,6 @@
             </div>
         </div>
 
-        {{-- Toolbar Filter & Search Tabel --}}
         <div class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -205,7 +192,6 @@
                 </div>
             </div>
 
-            {{-- Tabel Utama Mitra Studio --}}
             <div class="bg-[#131514] border border-[#222625] rounded-2xl overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[880px]">
                     <thead>
@@ -247,7 +233,6 @@
                                 data-search="{{ strtolower($shop->name . ' ' . $shop->city . ' ' . ($shop->owner->name ?? '')) }}"
                                 class="shop-row hover:bg-[#171A19] transition">
 
-                                {{-- Nama Studio --}}
                                 <td class="py-4 px-6 align-top">
                                     <div class="flex items-center gap-2">
                                         <span class="font-bold text-[#F5F7F6]">{{ $shop->name }}</span>
@@ -264,18 +249,15 @@
                                     </div>
                                 </td>
 
-                                {{-- Pemilik & WA --}}
                                 <td class="py-4 px-4 text-xs text-[#8E9491] align-top">
                                     <span class="block text-[#F5F7F6] font-semibold">{{ $shop->owner->name ?? '-' }}</span>
                                     <span class="block mt-0.5 tabular-nums">{{ $shop->whatsapp }}</span>
                                 </td>
 
-                                {{-- Kota --}}
                                 <td class="py-4 px-4 align-top text-xs sm:text-sm text-[#C8CECB]">
                                     {{ $shop->city }}
                                 </td>
 
-                                {{-- Status Akun Studio --}}
                                 <td class="py-4 px-4 text-xs font-semibold align-top">
                                     @if ($shop->status === 'approved')
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#29B373]/15 border border-[#29B373]/30 text-[#29B373]">
@@ -295,10 +277,8 @@
                                     @endif
                                 </td>
 
-                                {{-- Kolom Status Tripwire, Paket Toko & Paket Produk --}}
                                 <td class="py-4 px-4 text-xs align-top">
                                     <div class="flex flex-col items-start gap-1.5">
-                                        {{-- 1. Status Tripwire Fast-Track --}}
                                         @if ($shop->fast_track_status === 'requested')
                                             <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
                                                 Request Fast-Track Rp99rb
@@ -309,7 +289,6 @@
                                             </span>
                                         @endif
 
-                                        {{-- 2. Status Paket Etalase Toko Studio --}}
                                         @if ($shop->partner_tier === 'pending_top_750')
                                             <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
                                                 Request Top Toko #1 (Rp750rb/bln)
@@ -328,7 +307,6 @@
                                             </span>
                                         @endif
 
-                                        {{-- 3. Status Paket Etalase Produk Jadi --}}
                                         @if ($shop->product_partner_tier === 'pending_product_top_450')
                                             <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
                                                 Request Top Produk #1 (Rp450rb/bln)
@@ -353,10 +331,8 @@
                                     </div>
                                 </td>
 
-                                {{-- Aksi Admin --}}
                                 <td class="py-4 px-6 text-right align-top">
                                     <div class="inline-flex flex-wrap justify-end gap-2">
-                                        {{-- Tombol ACC Tripwire Fast-Track Rp99rb + Auto Setup Katalog --}}
                                         @if ($shop->fast_track_status === 'requested')
                                             <form method="POST" action="{{ route('admin.shops.fast-track', $shop->id) }}">
                                                 @csrf
@@ -368,7 +344,6 @@
                                             </form>
                                         @endif
 
-                                        {{-- Tombol Aktifkan Partner Etalase Toko Studio --}}
                                         @if ($isPendingShopPartner)
                                             <form method="POST" action="{{ route('admin.shops.top-partner', $shop->id) }}">
                                                 @csrf
@@ -381,7 +356,6 @@
                                             </form>
                                         @endif
 
-                                        {{-- Tombol Aktifkan Partner Etalase Produk Jadi --}}
                                         @if ($isPendingProductPartner)
                                             <form method="POST" action="{{ route('admin.shops.top-partner', $shop->id) }}">
                                                 @csrf
@@ -394,7 +368,6 @@
                                             </form>
                                         @endif
 
-                                        {{-- Tombol ACC Reguler --}}
                                         @if ($shop->status !== 'approved')
                                             <form method="POST" action="{{ route('admin.shops.approve', $shop->id) }}">
                                                 @csrf
@@ -470,3 +443,6 @@
     </script>
 </body>
 </html>
+```[cite: 13, 14, 15]
+
+Untuk **Landing Page (`index.blade.php`)**, tidak ada yang perlu diubah di file `index.blade.php`-nya langsung — cukup ganti `<svg>` ikon rumah di **`resources/views/marketplace/partials/navbar.blade.php`** dengan `<x-inkvibe-logo class="w-5 h-5" />`. Save semua lalu refresh browser![cite: 16]

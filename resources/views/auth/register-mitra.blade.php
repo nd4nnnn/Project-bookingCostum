@@ -32,12 +32,7 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <a href="{{ route('landing') }}" class="flex items-center gap-2.5 sm:gap-3 group">
                 <div class="w-8 h-8 rounded-lg bg-[#29B373]/15 border border-[#29B373]/30 group-hover:border-[#29B373]/60 flex items-center justify-center text-[#29B373] transition duration-300">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="3" />
-                        <path d="M7 9h10" />
-                        <path d="M8 14h8" />
-                        <path d="M12 9v8" />
-                    </svg>
+                    <x-inkvibe-logo class="w-5 h-5" />
                 </div>
                 <span class="text-sm font-extrabold tracking-[0.22em] text-[#F5F7F6]">INK<span class="text-[#29B373]">VIBE</span></span>
             </a>
@@ -72,13 +67,7 @@
 
                         <div class="relative z-10 flex flex-col items-center animate-logo-float">
                             <div class="w-20 h-20 mb-4 flex items-center justify-center">
-                                <svg class="w-full h-full text-[#29B373]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M50 15C50 15 54 26 50 36C46 46 36 40 36 34C36 24 50 15 50 15Z" fill="currentColor"/>
-                                    <path d="M22 36C22 36 29 23 37 32C45 41 40 54 34 58C28 62 23 55 22 46C21 37 22 36 22 36Z" fill="#229A65"/>
-                                    <path d="M38 52L50 78L78 36C78 36 62 48 50 48C38 48 26 36 26 36L38 52Z" fill="currentColor"/>
-                                    <path d="M30 36C34 42 42 46 50 46C58 46 66 42 70 36C70 36 64 54 50 62C36 54 30 36 30 36Z" fill="#29B373" opacity="0.8"/>
-                                    <path d="M18 36L42 78C46 85 54 85 58 78L82 36" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
+                                <x-inkvibe-logo class="w-full h-full" />
                             </div>
                             <span class="px-3 py-1 rounded-full bg-[#29B373]/15 text-[#29B373] text-[10px] font-bold mb-2.5 border border-[#29B373]/30">
                                 MITRA STUDIO • GRATIS DAFTAR
@@ -267,13 +256,11 @@
         const mitraPass = document.getElementById('mitraPassword');
         const mitraConfirm = document.getElementById('mitraPasswordConfirm');
 
-        // Paksa hanya angka pada No. WA Toko
         mitraWa.addEventListener('input', function() {
             this.value = this.value.replace(/[^0-9]/g, '');
             validateMitraWa();
         });
 
-        // Counter karakter deskripsi
         descCount.textContent = `${mitraDesc.value.length}/300`;
         mitraDesc.addEventListener('input', function() {
             descCount.textContent = `${this.value.length}/300`;
