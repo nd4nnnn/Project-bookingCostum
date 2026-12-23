@@ -443,6 +443,3 @@
     </script>
 </body>
 </html>
-```[cite: 13, 14, 15]
-
-Untuk **Landing Page (`index.blade.php`)**, tidak ada yang perlu diubah di file `index.blade.php`-nya langsung — cukup ganti `<svg>` ikon rumah di **`resources/views/marketplace/partials/navbar.blade.php`** dengan `<x-inkvibe-logo class="w-5 h-5" />`. Save semua lalu refresh browser![cite: 16]
